@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck
+
+      - name: Syntax check shell scripts
+        run: |
+          bash -n setup.sh
+          bash -n config/shell/environment.sh
+          bash -n config/shell/functions.sh
+
+      - name: Strict shellcheck (bash scripts)
+        run: shellcheck -S warning setup.sh config/shell/environment.sh
+
+      - name: Advisory shellcheck (zsh/bash functions.sh)
+        continue-on-error: true
+        run: shellcheck -S warning config/shell/functions.sh
+
+      - name: Python syntax check (ranger commands)
+        run: python3 -B -m py_compile config/ranger/commands.py
+
+  smoke-fzf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install fzf v0.77.0
+        run: |
+          curl -fsSL https://github.com/junegunn/fzf/releases/download/v0.77.0/fzf-0.77.0-linux_amd64.tar.gz \
+            | tar -xz -C /usr/local/bin fzf
+          fzf --version
+
+      - name: Validate config/fzf/fzfrc
+        run: |
+          out="$(printf 'alpha\nbeta\ngamma\n' | FZF_DEFAULT_OPTS_FILE="$PWD/config/fzf/fzfrc" fzf --filter alpha)"
+          test "$out" = "alpha"
