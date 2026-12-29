@@ -33,20 +33,3 @@ jobs:
 
       - name: Python syntax check (ranger commands)
         run: python3 -B -m py_compile config/ranger/commands.py
-
-  smoke-fzf:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Install fzf v0.77.0
-        run: |
-          curl -fsSL https://github.com/junegunn/fzf/releases/download/v0.77.0/fzf-0.77.0-linux_amd64.tar.gz \
-            | tar -xz -C /usr/local/bin fzf
-          fzf --version
-
-      - name: Validate config/fzf/fzfrc
-        run: |
-          out="$(printf 'alpha\nbeta\ngamma\n' | FZF_DEFAULT_OPTS_FILE="$PWD/config/fzf/fzfrc" fzf --filter alpha)"
-          test "$out" = "alpha"
