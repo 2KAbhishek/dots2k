@@ -56,12 +56,12 @@ review_changes() {
 
     local -a fzf_args=(
         --preview "git diff $base_branch...HEAD -- {} | delta --width \$FZF_PREVIEW_COLUMNS"
-        --preview-label "  Diff ($base_branch...HEAD) "
         --bind "enter:execute($EDITOR {})"
     )
     if _fzf_at_least "0.77.0"; then
         fzf_args+=(
             --preview-window "right:65%:border-rounded"
+            --preview-label "  Diff ($base_branch...HEAD) "
             --preview2 "git log --oneline --color=always $base_branch...HEAD -- {}"
             --preview2-window "30%:wrap:border-top"
             --preview2-label " 󰜘 Commits "
@@ -94,7 +94,7 @@ changed_files() {
         )
     fi
 
-    git status --short | awk '{print $2}' | fzf "${fzf_args[@]}"
+    git status --short | sed 's/^...//; s/.* -> //' | fzf "${fzf_args[@]}"
 }
 
 # Show diff for argument PR number for current repo
