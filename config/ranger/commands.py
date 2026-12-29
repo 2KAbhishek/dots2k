@@ -129,7 +129,7 @@ class fzf_grep(Command):
             self.fm.open_console("fzf_grep ")
             return
             
-        command = f"rg --line-number --no-heading --color=always --smart-case {subprocess.list2cmdline([query])} | fzf --ansi --reverse --delimiter : --preview 'bat --color=always --style=numbers --highlight-line {{2}} --line-range :500 {{1}} 2>/dev/null || cat {{1}}'"
+        command = f"rg --line-number --no-heading --color=always --smart-case {subprocess.list2cmdline([query])} | fzf --ansi --reverse --delimiter : --preview 'bat --color=always --style=numbers --highlight-line {{2}} {{1}} 2>/dev/null || cat {{1}}' --preview-window '~3,+{{2}}+3/2'"
         
         fzf = self.fm.execute_command(command, universal_newlines=True, stdout=subprocess.PIPE)
         stdout, stderr = fzf.communicate()

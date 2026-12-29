@@ -43,7 +43,7 @@ declare -a gh_extensions=(
 
 declare -a config_dirs=(
     "alacritty" "autorandr" "bat" "bluetuith" "bundle" "calcurse" "cmus" "fish"
-    "fontconfig" "git" "htop" "kitty" "lazygit" "libinput-gestures.conf" "mise"
+    "fontconfig" "fzf" "git" "htop" "kitty" "lazygit" "libinput-gestures.conf" "mise"
     "python" "ranger" "readline" ".ripgreprc" "shell" "sysinfo.conkyrc" "tmux"
     "topgrade.toml" "vim" "zsh"
 )
