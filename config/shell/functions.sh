@@ -82,7 +82,7 @@ changed_files() {
             --preview "git diff --cached -- {} | delta --width \$FZF_PREVIEW_COLUMNS"
             --preview-window "right:60%:border-rounded"
             --preview-label "  Staged "
-            --preview2 "git diff -- {} | delta --width \$FZF_PREVIEW_COLUMNS; git diff --no-index -- /dev/null {} 2>/dev/null | delta --width \$FZF_PREVIEW_COLUMNS"
+            --preview2 "if git ls-files --others --exclude-standard --error-unmatch -- {} >/dev/null 2>&1; then git diff --no-index -- /dev/null {} 2>/dev/null | delta --width \$FZF_PREVIEW_COLUMNS; else git diff -- {} | delta --width \$FZF_PREVIEW_COLUMNS; fi"
             --preview2-window "45%:border-top"
             --preview2-label "  Unstaged / Untracked "
             --bind "ctrl-v:toggle-preview2"
