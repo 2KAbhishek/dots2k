@@ -94,7 +94,7 @@ changed_files() {
         )
     fi
 
-    git status --short | sed 's/^...//; s/.* -> //' | fzf "${fzf_args[@]}"
+    git -c core.quotepath=false status --short | sed 's/^...//; s/.* -> //; s/^"//; s/"$//' | fzf "${fzf_args[@]}"
 }
 
 # Show diff for argument PR number for current repo
