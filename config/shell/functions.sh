@@ -61,7 +61,7 @@ review_changes() {
     )
     if _fzf_at_least "0.77.0"; then
         fzf_args+=(
-            --preview-window "right:65%:border-left"
+            --preview-window "right:65%:border-rounded"
             --preview2 "git log --oneline --color=always $base_branch...HEAD -- {}"
             --preview2-window "30%:wrap:border-top"
             --preview2-label " 󰜘 Commits "
@@ -80,7 +80,7 @@ changed_files() {
     if _fzf_at_least "0.77.0"; then
         fzf_args+=(
             --preview "git diff --cached -- {} | delta --width \$FZF_PREVIEW_COLUMNS"
-            --preview-window "right:60%:border-left"
+            --preview-window "right:60%:border-rounded"
             --preview-label "  Staged "
             --preview2 "git diff -- {} | delta --width \$FZF_PREVIEW_COLUMNS; git diff --no-index -- /dev/null {} 2>/dev/null | delta --width \$FZF_PREVIEW_COLUMNS"
             --preview2-window "45%:border-top"
