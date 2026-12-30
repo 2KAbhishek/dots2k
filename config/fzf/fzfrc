@@ -14,7 +14,6 @@
 --preview-window=right:65%
 --preview='([[ -f {} ]] && (bat --style=numbers --color=always --line-range=:500 {} || cat {})) || ([[ -d {} ]] && (eza -ahlT -L=2 -s=extension --group-directories-first --icons --git --git-ignore --no-user {} | less)) || echo {} 2>/dev/null | head -200'
 --color=hl:148,hl-bg:236,hl+:000,hl-bg+:154,selected-hl-bg:238
---color=alt-bg:#141414
 --color=prompt:blue,pointer:032,marker:010,bg+:000,gutter:000
 --bind=?:toggle-preview
 --bind=ctrl-v:toggle-preview2
