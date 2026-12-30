@@ -68,7 +68,7 @@ review_changes() {
             --preview2-window "30%:wrap:border-rounded"
             --preview2-label " 󰜘 Commits "
             --footer-border=inline
-            --footer "󰌑  edit · ^v 󰜘 commits · Esc 󰗼 quit"
+            --footer "󰌑  edit · ^v 󰜘 commits"
             --bind "ctrl-v:toggle-preview2"
         )
     fi
@@ -92,7 +92,7 @@ changed_files() {
             --preview2-window "45%:wrap:border-rounded"
             --preview2-label "  Unstaged / Untracked "
             --footer-border=inline
-            --footer "󰌑  edit · ^v  unstaged · Esc 󰗼 quit"
+            --footer "󰌑  edit · ^v  unstaged"
             --bind "ctrl-v:toggle-preview2"
         )
     else
