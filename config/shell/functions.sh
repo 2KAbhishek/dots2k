@@ -37,6 +37,14 @@ grep_open() {
     rg -l "$1" | fzf --bind "enter:execute($editor + {})"
 }
 
+# check if installed fzf meets a minimum version (e.g. _fzf_at_least 0.77.0)
+_fzf_at_least() {
+    local required="$1" ver
+    ver="$(fzf --version 2>/dev/null | awk '{print $1}')"
+    [ -n "$ver" ] || return 1
+    [ "$(printf '%s\n%s\n' "$required" "$ver" | sort -V | head -n1)" = "$required" ]
+}
+
 # review changed files on this branch
 review_changes() {
     local base_branch="${1:-}"
@@ -46,17 +54,55 @@ review_changes() {
         [ -z "$base_branch" ] && base_branch="main"
     fi
 
-    git diff --name-only "$base_branch"...HEAD | fzf \
-        --preview "git diff $base_branch...HEAD -- {} | delta --width \$FZF_PREVIEW_COLUMNS" \
+    local -a fzf_args=(
+        --preview "git diff $base_branch...HEAD -- {} | delta --width \$FZF_PREVIEW_COLUMNS"
         --bind "enter:execute($EDITOR {})"
+    )
+    if _fzf_at_least "0.77.0"; then
+        fzf_args+=(
+            --list-border=rounded
+            --list-label "  $base_branch...HEAD "
+            --preview-window "right:65%:wrap:border-rounded"
+            --preview-label "  Diff ($base_branch...HEAD) "
+            --preview2 "git log --oneline --color=always $base_branch...HEAD -- {}"
+            --preview2-window "30%:wrap:border-rounded"
+            --preview2-label " 󰜘 Commits "
+            --footer-border=inline
+            --footer "󰌑  edit · ^v 󰜘 commits"
+            --bind "ctrl-v:toggle-preview2"
+        )
+    fi
+
+    git diff --name-only "$base_branch"...HEAD | fzf "${fzf_args[@]}"
 }
 
 # show staged and unstaged file changes
 changed_files() {
-    git status --short | awk '{print $2}' | fzf \
-        --preview "git diff --cached -- {} | delta --width \$FZF_PREVIEW_COLUMNS && git diff -- {} | \
-        delta --width \$FZF_PREVIEW_COLUMNS && git diff --no-index -- /dev/null {} | delta --width \$FZF_PREVIEW_COLUMNS" \
+    local -a fzf_args=(
         --bind "enter:execute($EDITOR {})"
+    )
+    if _fzf_at_least "0.77.0"; then
+        fzf_args+=(
+            --list-border=rounded
+            --list-label " 󰊢 Changes "
+            --preview "git diff --cached -- {} | delta --width \$FZF_PREVIEW_COLUMNS"
+            --preview-window "right:60%:wrap:border-rounded"
+            --preview-label "  Staged "
+            --preview2 "if git ls-files --others --exclude-standard --error-unmatch -- {} >/dev/null 2>&1; then git diff --no-index -- /dev/null {} 2>/dev/null | delta --width \$FZF_PREVIEW_COLUMNS; else git diff -- {} | delta --width \$FZF_PREVIEW_COLUMNS; fi"
+            --preview2-window "45%:wrap:border-rounded"
+            --preview2-label "  Unstaged / Untracked "
+            --footer-border=inline
+            --footer "󰌑  edit · ^v  unstaged"
+            --bind "ctrl-v:toggle-preview2"
+        )
+    else
+        fzf_args+=(
+            --preview "git diff --cached -- {} | delta --width \$FZF_PREVIEW_COLUMNS && git diff -- {} | \
+            delta --width \$FZF_PREVIEW_COLUMNS && git diff --no-index -- /dev/null {} | delta --width \$FZF_PREVIEW_COLUMNS"
+        )
+    fi
+
+    git -c core.quotepath=false status --short | sed 's/^...//; s/.* -> //; s/^"//; s/"$//' | fzf "${fzf_args[@]}"
 }
 
 # Show diff for argument PR number for current repo
